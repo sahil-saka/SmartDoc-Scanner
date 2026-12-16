@@ -1,0 +1,11 @@
+streamlit
+pypdf
+pymupdf
+Pillow
+numpy
+pandas
+scikit-learn
+joblib
+matplotlib
+requests
+easyocr
