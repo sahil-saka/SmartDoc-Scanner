@@ -2,7 +2,7 @@ import os
 import streamlit as st
 from document import read_document
 from classifier import classify_document, extract_keywords
-from summarizer import local_summary, api_summary
+from summarizer import local_summary, gemini_summary
 
 st.set_page_config(page_title='SmartDoc')
 st.title('SmartDoc Scanner & Summarizer')
@@ -16,11 +16,12 @@ else:
 
 with st.sidebar:
     st.header('Summary settings')
-    mode = st.radio('Method', ['Offline summary', 'AI API'])
-    if mode == 'AI API':
-        st.caption('Extracted document text will be sent to the API provider.')
-        model = st.text_input('Model name', value=os.getenv('SMARTDOC_MODEL', ''))
-        key = st.text_input('API key', type='password')
+    key = os.getenv('GEMINI_API_KEY', '')
+    mode = st.radio('Method', ['Gemini AI', 'Offline summary'], index=0 if key else 1)
+    if mode == 'Gemini AI':
+        st.caption('Document text is sent to Google Gemini. Do not upload confidential documents.')
+        if not key:
+            st.warning('Gemini API key is not configured on the server.')
     st.caption('Guest mode • Login and history will be added later.')
 
 if st.button('Process document'):
@@ -42,11 +43,11 @@ if st.button('Process document'):
             category = classify_document(text)
             keywords = extract_keywords(text)
             progress.info('Generating summary...')
-            if mode == 'AI API':
-                if not key or not model:
-                    st.warning('Enter the API key and model name.')
+            if mode == 'Gemini AI':
+                if not key:
+                    st.warning('Gemini API key is not configured.')
                     st.stop()
-                summary = api_summary(text, key, os.getenv('SMARTDOC_API_URL', 'https://api.openai.com/v1'), model)
+                summary = gemini_summary(text, key, os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite'))
             else:
                 summary = local_summary(text)
             st.session_state.result = (text, method, category, keywords, summary)
