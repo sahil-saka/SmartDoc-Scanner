@@ -26,19 +26,22 @@ with st.sidebar:
 if st.button('Process document'):
     st.session_state.pop('result', None)
     try:
+        progress = st.empty()
         with st.spinner('Processing document...'):
             if source == 'Upload document':
                 if uploaded is None:
                     st.warning('Please upload a document.')
                     st.stop()
-                text, method = read_document(uploaded.name, uploaded.getvalue())
+                text, method = read_document(uploaded.name, uploaded.getvalue(), progress.info)
             else:
                 text, method = pasted, 'Pasted text'
             if not text.strip():
                 st.warning('No readable text found.')
                 st.stop()
+            progress.info('Classifying document and extracting keywords...')
             category = classify_document(text)
             keywords = extract_keywords(text)
+            progress.info('Generating summary...')
             if mode == 'AI API':
                 if not key or not model:
                     st.warning('Enter the API key and model name.')
@@ -47,6 +50,7 @@ if st.button('Process document'):
             else:
                 summary = local_summary(text)
             st.session_state.result = (text, method, category, keywords, summary)
+            progress.empty()
     except Exception as error:
         st.error(str(error))
 
