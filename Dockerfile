@@ -6,5 +6,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 RUN python datasets/create_dataset.py && python train_classifier.py
 ENV OMP_NUM_THREADS=2 MKL_NUM_THREADS=2
-RUN python smoke_test.py
+RUN python smoke_test.py && python test_database.py
 CMD ["sh", "-c", "streamlit run app.py --server.address=0.0.0.0 --server.port=${PORT:-8501} --server.headless=true --server.maxUploadSize=20"]
