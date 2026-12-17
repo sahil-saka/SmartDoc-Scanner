@@ -1,19 +1,4 @@
-import re
 import requests
-from sklearn.feature_extraction.text import TfidfVectorizer
-
-
-def local_summary(text, count=4):
-    sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+|\n+', text) if s.strip()]
-    if len(sentences) <= count:
-        return ' '.join(sentences)
-    try:
-        matrix = TfidfVectorizer(stop_words='english').fit_transform(sentences)
-    except ValueError:
-        return ' '.join(sentences[:count])
-    scores = matrix.sum(axis=1).A1
-    selected = sorted(scores.argsort()[-count:])
-    return ' '.join(sentences[index] for index in selected)
 
 
 def gemini_summary(text, key, model='gemini-3.5-flash-lite'):
