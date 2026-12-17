@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as directory:
         raise AssertionError('Duplicate email allowed')
     except ValueError:
         pass
-    save_history(alice['id'], 'example.pdf', 'Technical', ['software'], 'Example summary', 'Offline summary')
+    save_history(alice['id'], 'example.pdf', 'Technical', ['software'], 'Example summary', 'Gemini AI')
     records = get_history(alice['id'])
     assert len(records) == 1 and records[0]['summary'] == 'Example summary'
     assert not get_history(bob['id'])
