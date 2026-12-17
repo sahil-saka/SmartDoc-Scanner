@@ -3,7 +3,7 @@ import streamlit as st
 from database import init_db, register, login, save_history, get_history, delete_history
 from document import read_document
 from classifier import classify_document, extract_keywords
-from summarizer import local_summary, gemini_summary
+from summarizer import gemini_summary
 
 st.set_page_config(page_title='SmartDoc')
 init_db()
@@ -67,15 +67,16 @@ def scanner_page(user):
         pasted = st.text_area('Enter text', height=200)
 
     key = os.getenv('GEMINI_API_KEY', '')
-    mode = st.radio('Summary method', ['Gemini AI', 'Offline summary'], index=0 if key else 1)
-    if mode == 'Gemini AI':
-        st.caption('Document text is sent to Google Gemini. Do not upload confidential documents.')
+    mode = 'Gemini AI'
+    st.caption('Document text is sent to Google Gemini. Do not upload confidential documents.')
     if user['id'] is None:
         st.caption('Guest mode: summaries are not saved.')
     else:
         st.caption('Completed summaries are saved to your history.')
 
-    if st.button('Process document'):
+    if not key:
+        st.warning('Gemini API key is not configured. Contact the administrator.')
+    if st.button('Process document', disabled=not key):
         st.session_state.pop('result', None)
         progress = st.empty()
         try:
@@ -96,13 +97,7 @@ def scanner_page(user):
                 category = classify_document(text)
                 keywords = extract_keywords(text)
                 progress.info('Generating summary...')
-                if mode == 'Gemini AI':
-                    if not key:
-                        st.warning('Gemini API key is not configured.')
-                        st.stop()
-                    summary = gemini_summary(text, key, os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite'))
-                else:
-                    summary = local_summary(text)
+                summary = gemini_summary(text, key, os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite'))
                 if user['id'] is not None:
                     save_history(user['id'], filename, category, keywords, summary, mode)
                 st.session_state.result = (text, method, category, keywords, summary)
